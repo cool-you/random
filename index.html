@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+
+        }
+        .box{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 200px;
+            height: 200px;
+            background-color: rgb(0, 47, 167);
+            border-radius: 10px;
+            box-shadow: 0 0 20px 7px rgba(0,47,167,0.5);
+            cursor: pointer;
+            transition: all 0.5s;
+        }
+        .content{
+            font-size: 50px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            color: white;
+            font-style: line-through;
+            font-weight: bold;
+        }
+        
+        /* 抽奖动画类 */
+        .lottery-rolling {
+            animation: rollNumbers 0.1s linear infinite;
+            transform: scale(1.2);
+            color: #F7D000;
+        }
+        
+        /* 结果出现动画 */
+        .lottery-result {
+            animation: resultPop 0.5s ease-out;
+        }
+        
+        @keyframes rollNumbers {
+            0% { transform: scale(1.2) rotate(-2deg); }
+            50% { transform: scale(1.2) rotate(2deg); }
+            100% { transform: scale(1.2) rotate(-2deg); }
+        }
+        
+        @keyframes resultPop {
+            0% { transform: scale(1.2); }
+            50% { transform: scale(1.5); }
+            100% { transform: scale(1); }
+        }
+        
+        .box:hover{
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <span class="content">抽签</span>
+    </div>
+    <script type="module">
+        // 导入createConfetti函数
+        import { createConfetti } from './count.js';
+        
+        // 将函数暴露给全局作用域
+        window.createConfetti = createConfetti;
+    </script>
+    <script>
+
+        const content=document.querySelector('.content')
+        const box=document.querySelector('.box')
+        let isRolling = false;
+        
+        box.addEventListener('click',function(){
+            // 防止重复点击
+            if (isRolling) return;
+            
+            isRolling = true;
+            
+            // 生成最终结果
+            const finalNumber = Math.floor(Math.random()*(8-1+1)+1);
+            
+            // 开始数字滚动动画
+            content.classList.add('lottery-rolling');
+            
+            // 动画参数 - 设置为5秒
+            const duration = 2000; // 动画持续时间（毫秒）
+            const fps = 60; // 帧率
+            const frameDuration = 1000 / fps; // 每帧持续时间
+            const startTime = Date.now();
+            let lastFrameTime = startTime;
+            let frameCount = 0;
+            
+            // 数字滚动动画函数
+            function rollNumbers() {
+                const currentTime = Date.now();
+                const elapsedTime = currentTime - startTime;
+                const progress = Math.min(elapsedTime / duration, 1);
+                const currentNumber = Math.floor(Math.random()*(8-1+1)+1);
+                content.innerHTML = currentNumber;
+                
+                // 动画未结束时继续执行
+                if (elapsedTime < duration) {
+                    requestAnimationFrame(rollNumbers);
+                } else {
+                    // 动画结束，显示最终结果
+                    content.innerHTML = finalNumber;
+                    content.classList.remove('lottery-rolling');
+                    content.classList.add('lottery-result');
+                    // 调用粒子效果函数
+                    createConfetti();
+                    
+                    // 重置状态，允许再次点击
+                    setTimeout(() => {
+                        content.classList.remove('lottery-result');
+                        isRolling = false;
+                    }, 800);
+                }
+            }
+            
+            // 开始动画
+            rollNumbers();
+        });
+
+        
+
+    </script>
+</body>
+</html>
